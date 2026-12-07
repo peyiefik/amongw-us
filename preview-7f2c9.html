@@ -36,24 +36,28 @@ const root=document.querySelector('#game'),error=document.querySelector('#error'
 
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function home(){root.innerHTML='<section class="panel"><h2>Assemble your squad</h2><label>Nickname<input id="name" maxlength="30" autocomplete="nickname" placeholder="Your raid name"></label><label>Game mode<select id="mode" style="width:100%;padding:12px;margin:7px 0;font:inherit;background:#fffaf0;border:1px solid #c3b39d;color:#38312c"><option value="persistent">Persistent season</option><option value="classic">Classic — one evening</option></select></label><button data-act="create">Create lobby</button><label>Room code<input id="code" maxlength="8" placeholder="AB12CD34" style="text-transform:uppercase"></label><button class="secondary" data-act="join">Join lobby</button></section><section class="panel muted">Raid normally. One secret impostor subtly sabotages mechanics. After the raids, vote for your suspect. No tasks, no interruptions.</section>'}
+const SKIP='00000000-0000-0000-0000-000000000000';
 function renderSeason(s){
-const names=Object.fromEntries(s.players.map(p=>[p.id,p.name]));
-const active=s.players.filter(p=>!p.banished);
-let out='<section class="panel"><small>PERSISTENT SEASON · WEEK '+s.week+'</small><div class="code">'+esc(s.code)+'</div><p>'+active.length+' active / '+s.players.length+' squad members</p>';
-if(s.phase==='lobby'){out+='<h2>Assemble your season</h2><p>One impostor. Same role every week. Each raid night ends in a banishment.</p>';if(s.host)out+='<button data-act="start" '+(active.length<3?'disabled':'')+'>Begin season</button>'}
+const names=Object.fromEntries(s.players.map(p=>[p.id,p.name]));names[SKIP]='No banishment';
+const active=s.players.filter(p=>!p.banished),present=active.filter(p=>p.present!==false);
+const planning=s.phase==='lobby'||s.phase==='between';
+let out='<section class="panel"><small>PERSISTENT SEASON · WEEK '+s.week+'</small><div class="code">'+esc(s.code)+'</div><p>'+active.length+' surviving · '+present.length+' attending / '+s.players.length+' squad members</p>';
+if(s.phase==='lobby'){out+='<h2>Assemble your season</h2><p>One impostor. Same role every week. Mark attendance before starting.</p>';if(s.host)out+='<button data-act="start" '+(present.length<3?'disabled':'')+'>Begin season</button>'}
 else if(s.phase==='results'){out+='<h2>'+(s.winner==='raiders'?'Raiders win!':'Impostor wins!')+'</h2><img class="role-art" src="assets/impostor.webp" alt=""><p>The impostor was <strong>'+esc(names[s.results.impostor])+'</strong>.</p>';if(s.host)out+='<button data-act="reset">Start new season</button>'}
 else{
-if(s.banished)out+='<h2>Banished to the Mists</h2><p>You can still raid, but cannot vote or see other roles.</p>';
-else out+='<small>YOUR SECRET ROLE</small><img class="role-art" src="assets/'+s.role+'.webp" alt=""><div class="role '+s.role+'">'+(s.role==='impostor'?'Impostor':'Raider')+'</div><p>'+(s.role==='impostor'?'Subtly sabotage and remain undiscovered.':'Raid normally and watch for suspicious behaviour.')+'</p>';
+if(s.banished)out+='<h2>Lost to the Mists</h2><p>You can still raid, but cannot vote or see other roles.</p>';
+else {out+='<small>YOUR SECRET ROLE</small><img class="role-art" src="assets/'+s.role+'.webp" alt=""><div class="role '+s.role+'">'+(s.role==='impostor'?'Impostor':'Raider')+'</div><p>'+(s.role==='impostor'?'Subtly sabotage and remain undiscovered.':'Raid normally and watch for suspicious behaviour.')+'</p>';if(s.present===false)out+='<p>You are absent this week. Your role is preserved.</p>'}
+if(s.phase==='raid'&&s.can_kill){out+='<h2>Secret elimination</h2><p>Choose one attending Raider to eliminate before the ballot. Your selection stays hidden until voting opens. You may also choose nobody.</p>';for(const p of present.filter(p=>p.id!==s.me))out+='<button class="secondary" data-act="kill" data-target="'+p.id+'">Eliminate '+esc(p.name)+'</button>'}
+if(s.phase==='raid'&&s.kill_locked)out+='<p>Your secret elimination is locked.</p>';
 if(s.phase==='raid'&&s.host)out+='<button data-act="voting">End raids &amp; open voting</button>';
-if(s.phase==='between'){out+='<h2>Until next raid night</h2><p>The season continues. Your role stays the same.</p>';if(s.host)out+='<button data-act="next">Begin week '+(s.week+1)+'</button>'}
-if(s.phase==='voting'&&!s.banished){out+='<h2>'+(s.tied?.length?'Tie-break vote':'Who should be banished?')+'</h2>';if(s.vote)out+='<p>Vote locked: '+esc(names[s.vote])+'</p>';else for(const p of active.filter(p=>p.id!==s.me&&(!s.tied?.length||s.tied.includes(p.id))))out+='<button class="secondary" data-act="vote" data-target="'+p.id+'">'+esc(p.name)+'</button>'}
+if(s.phase==='between'){out+='<h2>Until next raid night</h2><p>Update attendance for the next raid. Roles stay the same.</p>';if(s.host)out+='<button data-act="next" '+(present.length<3?'disabled':'')+'>Begin week '+(s.week+1)+'</button>'}
+if(s.phase==='voting'&&!s.banished&&s.present!==false){out+='<h2>'+(s.tied?.length?'Tie-break vote':'Who should be banished?')+'</h2>';if(s.vote)out+='<p>Vote locked: '+esc(names[s.vote])+'</p>';else {for(const p of present.filter(p=>p.id!==s.me&&(!s.tied?.length||s.tied.includes(p.id))))out+='<button class="secondary" data-act="vote" data-target="'+p.id+'">'+esc(p.name)+'</button>';if(!s.tied?.length||s.tied.includes(SKIP))out+='<button class="secondary" data-act="vote" data-target="'+SKIP+'">No banishment</button>'}}
 }
-out+='</section><section class="panel"><h2>Squad roster</h2>';
-for(const p of s.players)out+='<div class="player" '+(p.banished?'style="opacity:.5;text-decoration:line-through"':'')+'><span>'+esc(p.name)+(p.id===s.me?' (you)':'')+'</span><small>'+(p.banished?'Banished':s.phase==='voting'?(p.voted?'Voted':'Waiting'):'Active')+'</small></div>';
+out+='</section><section class="panel"><h2>'+(planning&&s.host?'Weekly attendance':'Squad roster')+'</h2>';
+for(const p of s.players){out+='<div class="player" '+(p.banished?'style="opacity:.5;text-decoration:line-through"':'')+'><span>'+esc(p.name)+(p.id===s.me?' (you)':'')+'</span>';if(planning&&s.host&&!p.banished)out+='<button class="secondary" style="width:auto;min-height:36px;margin:0;padding:5px 12px" data-act="attendance" data-target="'+p.id+'">'+(p.present===false?'Absent':'Present')+'</button>';else out+='<small>'+(p.banished?'Eliminated':p.present===false?'Absent':s.phase==='voting'?(p.voted?'Voted':'Waiting'):'Present')+'</small>';out+='</div>'}
 out+='</section><section class="panel"><h2>Season history</h2>';
-for(const e of s.history||[]){out+='<div class="player"><span>Week '+e.week+' · '+esc(names[e.player])+'</span><strong>'+esc(e.role)+'</strong></div><p class="muted">'+Object.entries(e.tally||{}).map(([id,n])=>esc(names[id])+': '+n).join(' · ')+'</p>'}
-if(!s.history?.length)out+='<p class="muted">No banishments yet.</p>';
+for(const e of s.history||[]){out+='<div class="player"><span>Week '+e.week+' · '+esc(e.player?names[e.player]:'No banishment')+'</span><strong>'+esc(e.reason==='kill'?'Slain by Impostor':e.role|| (e.reason==='tie'?'Tie':'Skipped'))+'</strong></div>';if(e.tally)out+='<p class="muted">'+Object.entries(e.tally).map(([id,n])=>esc(names[id])+': '+n).join(' · ')+'</p>'}
+if(!s.history?.length)out+='<p class="muted">No eliminations yet.</p>';
 out+='</section><button class="secondary" data-act="leave">Leave this device</button>';root.innerHTML=out;
 }
 function render(s){if(s.mode==='persistent')return renderSeason(s);const names=Object.fromEntries(s.players.map(p=>[p.id,p.name]));let out='<section class="panel"><small>Squad code</small><div class="code">'+esc(s.code)+'</div><p class="muted">'+s.players.length+'/10 raiders · '+esc(s.phase)+'</p>';
@@ -68,7 +72,7 @@ const fakeNames=['Boon Goblin','Quickness Quaggan','CC Enjoyer','Floor Inspector
 const makePlayer=(name)=>({id:crypto.randomUUID(),name});
 function updateDemo(){
  const p=demo.players.find(p=>p.id===active);
- const s={code:'PREVIEW1',phase:demo.phase,mode:demo.mode,week:demo.week,history:demo.history,tied:demo.tied,winner:demo.winner,banished:!!p.banished,host:active===demo.players[0].id,me:active,players:demo.players.map(p=>({id:p.id,name:p.name,voted:!!demo.votes[p.id],banished:!!p.banished})),role:demo.phase==='lobby'||p.banished?null:active===demo.impostor?'impostor':'raider',vote:demo.votes[active]||null,results:demo.phase==='results'?{impostor:demo.impostor,votes:demo.votes}:null};
+ const s={code:'PREVIEW1',phase:demo.phase,mode:demo.mode,week:demo.week,history:demo.history,tied:demo.tied,winner:demo.winner,banished:!!p.banished,present:p.present!==false,can_kill:demo.mode==='persistent'&&demo.phase==='raid'&&active===demo.impostor&&!p.banished&&p.present!==false&&!demo.pending,kill_locked:active===demo.impostor&&!!demo.pending,host:active===demo.players[0].id,me:active,players:demo.players.map(p=>({id:p.id,name:p.name,voted:!!demo.votes[p.id],banished:!!p.banished,present:p.present!==false})),role:demo.phase==='lobby'||p.banished?null:active===demo.impostor?'impostor':'raider',vote:demo.votes[active]||null,results:demo.phase==='results'?{impostor:demo.impostor,votes:demo.votes}:null};
  render(s);drawControls();
 }
 function drawControls(){
@@ -83,7 +87,7 @@ function drawControls(){
 }
 function createDemo(name,mode='persistent'){demo={mode,week:1,history:[],tied:[],winner:null,phase:'lobby',players:[makePlayer(name||'Commander')],impostor:null,votes:{}};active=demo.players[0].id;choice='random';updateDemo()}
 function addFake(){if(demo.players.length<10)demo.players.push(makePlayer(fakeNames[demo.players.length-1]));}
-function completeVotes(){const activePlayers=demo.players.filter(p=>!p.banished);if(!activePlayers.every(p=>demo.votes[p.id]))return;if(demo.mode==='classic'){demo.phase='results';return}const tally={};for(const p of activePlayers){const v=demo.votes[p.id];tally[v]=(tally[v]||0)+1}const max=Math.max(...Object.values(tally));const tied=Object.keys(tally).filter(k=>tally[k]===max);if(tied.length>1){demo.tied=tied;demo.votes={};return}const id=tied[0];demo.players.find(p=>p.id===id).banished=true;demo.history.push({week:demo.week,player:id,role:id===demo.impostor?'impostor':'raider',tally});demo.tied=[];demo.winner=id===demo.impostor?'raiders':activePlayers.length-1<=2?'impostor':null;demo.phase=demo.winner?'results':'between'}
+function completeVotes(){const activePlayers=demo.players.filter(p=>!p.banished&&p.present!==false);if(!activePlayers.every(p=>demo.votes[p.id]))return;if(demo.mode==='classic'){demo.phase='results';return}const tally={};for(const p of activePlayers){const v=demo.votes[p.id];tally[v]=(tally[v]||0)+1}const max=Math.max(...Object.values(tally));const tied=Object.keys(tally).filter(k=>tally[k]===max);if(tied.length>1&&!demo.tied.length){demo.tied=tied;demo.votes={};return}if(tied.length>1||tied[0]===SKIP){demo.history.push({week:demo.week,player:null,role:null,tally,reason:tied.length>1?'tie':'skip'});demo.tied=[];demo.phase='between';return}const id=tied[0];demo.players.find(p=>p.id===id).banished=true;demo.history.push({week:demo.week,player:id,role:id===demo.impostor?'impostor':'raider',tally});demo.tied=[];demo.winner=id===demo.impostor?'raiders':demo.players.filter(p=>!p.banished).length<=2?'impostor':null;demo.phase=demo.winner?'results':'between'}
 async function request(action,extra={}){
  try{
  if(action==='create'||action==='create_persistent'){if(!extra.name?.trim())throw Error('Enter a nickname.');createDemo(extra.name.trim(),action==='create_persistent'?'persistent':'classic')}
@@ -92,12 +96,14 @@ async function request(action,extra={}){
  if(!demo)throw Error('Create a preview lobby first.');
  const host=()=>{if(active!==demo.players[0].id)throw Error('Commander only.')};
  switch(action){
- case 'start':host();if(demo.phase!=='lobby'||demo.players.length<3)throw Error('Need three players.');demo.impostor=choice==='host'?demo.players[0].id:choice==='bot'?demo.players[1].id:demo.players[Math.floor(Math.random()*demo.players.length)].id;demo.phase='raid';break;
- case 'next':host();demo.week++;demo.phase='raid';demo.votes={};demo.tied=[];break;
- case 'voting':host();demo.phase='voting';break;
- case 'vote':if(demo.phase!=='voting'||demo.players.find(p=>p.id===active).banished||demo.votes[active]|| (demo.tied.length&&!demo.tied.includes(extra.target))||extra.target===active||!demo.players.some(p=>p.id===extra.target))throw Error('Invalid vote.');demo.votes[active]=extra.target;completeVotes();break;
+ case 'attendance':host();if(!['lobby','between'].includes(demo.phase))throw Error('Attendance locked');{const p=demo.players.find(p=>p.id===extra.target&&!p.banished);if(!p)throw Error('Invalid attendee');p.present=p.present===false;}break;
+ case 'start':host();if(demo.phase!=='lobby'||demo.players.filter(p=>!p.banished&&p.present!==false).length<3)throw Error('Need three players.');demo.impostor=choice==='host'?demo.players[0].id:choice==='bot'?demo.players[1].id:demo.players[Math.floor(Math.random()*demo.players.length)].id;demo.phase='raid';break;
+ case 'next':host();if(demo.players.filter(p=>!p.banished&&p.present!==false).length<3)throw Error('Need three attendees');demo.pending=null;demo.week++;demo.phase='raid';demo.votes={};demo.tied=[];break;
+ case 'kill':if(demo.mode!=='persistent'||demo.phase!=='raid'||active!==demo.impostor||demo.pending||demo.players.find(p=>p.id===active).present===false||!demo.players.some(p=>p.id===extra.target&&p.id!==active&&!p.banished&&p.present!==false))throw Error('Elimination unavailable');demo.pending=extra.target;break;
+ case 'voting':host();demo.phase='voting';if(demo.pending){demo.players.find(p=>p.id===demo.pending).banished=true;demo.history.push({week:demo.week,player:demo.pending,role:'raider',reason:'kill'});if(demo.players.filter(p=>!p.banished).length<=2){demo.winner='impostor';demo.phase='results'}demo.pending=null;}break;
+ case 'vote':if(demo.phase!=='voting'||demo.players.find(p=>p.id===active).banished||demo.players.find(p=>p.id===active).present===false||demo.votes[active]|| (demo.tied.length&&!demo.tied.includes(extra.target))||extra.target===active||!(demo.mode==='persistent'&&extra.target===SKIP)&&!demo.players.some(p=>p.id===extra.target&&!p.banished&&p.present!==false))throw Error('Invalid vote.');demo.votes[active]=extra.target;completeVotes();break;
  case 'reveal':host();demo.phase='results';break;
- case 'reset':host();demo.phase='lobby';demo.votes={};demo.impostor=null;demo.week=1;demo.history=[];demo.tied=[];demo.winner=null;demo.players.forEach(p=>p.banished=false);break;
+ case 'reset':host();demo.phase='lobby';demo.votes={};demo.impostor=null;demo.week=1;demo.history=[];demo.tied=[];demo.winner=null;demo.pending=null;demo.players.forEach(p=>{p.banished=false;p.present=true});break;
  }
  updateDemo();
  }
@@ -109,9 +115,9 @@ controls.addEventListener('click',e=>{const b=e.target.closest('[data-preview]')
 case 'quick':createDemo('Commander');while(demo.players.length<10)addFake();updateDemo();break;
 case 'add':addFake();updateDemo();break;
 case 'fill':while(demo.players.length<10)addFake();updateDemo();break;
-case 'autovote':for(const p of demo.players.filter(p=>!p.banished)){if(!demo.votes[p.id]){const targets=demo.players.filter(t=>!t.banished&&t.id!==p.id&&(!demo.tied.length||demo.tied.includes(t.id)));demo.votes[p.id]=targets[Math.floor(Math.random()*targets.length)].id}}completeVotes();updateDemo();break;
+case 'autovote':for(const p of demo.players.filter(p=>!p.banished&&p.present!==false)){if(!demo.votes[p.id]){const targets=demo.players.filter(t=>!t.banished&&t.present!==false&&t.id!==p.id&&(!demo.tied.length||demo.tied.includes(t.id)));if(demo.mode==='persistent'&&(!demo.tied.length||demo.tied.includes(SKIP)))targets.push({id:SKIP});demo.votes[p.id]=targets[Math.floor(Math.random()*targets.length)].id}}completeVotes();updateDemo();break;
 case 'restart':demo=null;active=null;home();drawControls();error.textContent='';break;
 }});
-root.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='leave'){demo=null;active=null;home();drawControls();return}if(a==='create'||a==='join')request(a==='create'&&document.querySelector('#mode')?.value==='persistent'?'create_persistent':a,{name:document.querySelector('#name').value,code:document.querySelector('#code').value});else if(a==='reveal'){if(confirm('Reveal before everyone has voted?'))request(a)}else if(a==='vote'){if(confirm('Lock in your vote for '+b.textContent+'?'))request(a,{target:b.dataset.target})}else request(a)});
+root.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='leave'){demo=null;active=null;home();drawControls();return}if(a==='create'||a==='join')request(a==='create'&&document.querySelector('#mode')?.value==='persistent'?'create_persistent':a,{name:document.querySelector('#name').value,code:document.querySelector('#code').value});else if(a==='reveal'){if(confirm('Reveal before everyone has voted?'))request(a)}else if(a==='attendance')request(a,{target:b.dataset.target});else if(a==='kill'){if(confirm('Lock this secret elimination?'))request(a,{target:b.dataset.target})}else if(a==='vote'){if(confirm('Lock in your vote for '+b.textContent+'?'))request(a,{target:b.dataset.target})}else request(a)});
 home();drawControls();
 </script></html>
