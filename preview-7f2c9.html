@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AmonGW Us — Preview</title><meta name="robots" content="noindex,nofollow"><style>
+*{box-sizing:border-box}body{margin:0;background:#17191e;color:#f4ead8;font:17px system-ui}main{max-width:640px;margin:auto;padding:28px 18px}header{text-align:center;padding:24px 0 30px}h1{font: bold clamp(42px,9vw,76px) Georgia;margin:0;letter-spacing:-3px}h1 em{color:#c94c46;font-style:italic}header p{color:#b5aba0;font-size:14px;letter-spacing:2px;text-transform:uppercase}.panel{background:#24272d;border:1px solid #49433c;border-radius:12px;padding:24px;margin:12px 0}h2{font: bold 28px Georgia;margin-top:0}input,button{font:inherit;border-radius:7px;min-height:48px;padding:12px;width:100%;margin:7px 0}input{background:#16181c;border:1px solid #67615a;color:white}button{background:#b93d38;color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#414650}button:disabled{opacity:.5;cursor:default}.code{font: bold 36px monospace;letter-spacing:5px;color:#e3c18c}.muted{color:#b5aba0}.role{font: bold 38px Georgia}.impostor{color:#ff7770}.raider{color:#89d4c7}.player{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #45464a}.error{color:#ff9a91}button:focus-visible,input:focus-visible{outline:3px solid #e3c18c}small{color:#b5aba0}footer{text-align:center;color:#aaa;font-size:12px;margin:30px}
+
+body{background:radial-gradient(ellipse at 0% 40%,#94a9b8aa 0,transparent 45%),radial-gradient(ellipse at 100% 40%,#99434a77 0,transparent 45%),#f2eadc;color:#38312c;min-height:100vh}
+main{max-width:660px;position:relative;z-index:1}header{padding:30px 0 24px}h1{color:#302a27;text-shadow:0 1px #fff;font-weight:normal}h1 em{color:#a22d2e;font-weight:bold}header p,.muted,small,footer{color:#655b50}.panel{background:#fffcf4eF;border:1px solid #c7b49a;border-radius:4px;box-shadow:0 8px 26px #47372718;padding:25px}input{background:#fffaf0;color:#38312c;border-color:#c3b39d}button{background:#913539;color:white;border-radius:3px}button.secondary{background:#e2e5e5;color:#354b5b;border:1px solid #9faeb5}button:hover:not(:disabled){filter:brightness(.94)}.code{color:#8b3437}.impostor{color:#8c3035}.raider{color:#3f647a}.player{border-color:#d6cbb9}.error{color:#9e2529}button:focus-visible,input:focus-visible{outline:3px solid #ad8b4e}
+.side-art{position:fixed;top:50%;width:clamp(170px,25vw,390px);transform:translateY(-45%);pointer-events:none;z-index:0}.side-art.good{left:0}.side-art.bad{right:0}.side-art img{width:100%;display:block}.role-art{width:130px;display:block;margin:10px auto}.role{text-align:center}.side-art span{display:block;text-align:center;font:20px Georgia;letter-spacing:3px;color:#496374}.side-art.bad span{color:#8c3035}
+@media(max-width:1050px){.side-art{position:absolute;top:12px;width:110px;transform:none}.side-art span{display:none}main{padding-top:120px}.side-art.good{left:calc(50% - 115px)}.side-art.bad{right:calc(50% - 115px)}header{padding-top:0}} 
+[hidden]{display:none!important}.brand{display:block;width:100%;height:auto;mix-blend-mode:multiply;margin:auto}.side-art img{height:auto}.side-art{width:clamp(170px,24vw,390px)}.role-art{width:min(190px,65%);height:auto}.side-art span{font-size:15px;letter-spacing:4px}body{background:radial-gradient(ellipse at 0% 40%,#91a7b855 0,transparent 45%),radial-gradient(ellipse at 100% 40%,#9c454a38 0,transparent 45%),#f5eee2}.panel{background:#fffcf6ef}@media(max-width:1050px){.side-art{width:110px}} body{background:#f5eee2 url('assets/background.webp') center center / cover no-repeat fixed}.brand{mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 85%,transparent);mix-blend-mode:multiply}.panel{background:rgba(255,250,240,.91);backdrop-filter:blur(5px)}@media(max-width:700px){body{background-attachment:scroll;background-size:auto 100%;background-position:center top}}
+/* Bring the portraits into the central composition and feather the painted logo. */
+main{z-index:auto}
+.brand{width:100%;height:auto;mix-blend-mode:multiply;
+  mask-image:linear-gradient(to right,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 16%,#000 80%,transparent 100%);
+  mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 16%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;
+}
+@media(min-width:1051px){
+  .side-art{width:clamp(150px,calc((100vw - 700px)/2 - 35px),350px);top:50%}
+  .side-art.good{left:max(16px,calc(50% - 700px))}
+  .side-art.bad{right:max(16px,calc(50% - 700px))}
+}
+
+/* Keep the dark lettering and red dragon ink, suppress the surrounding light watercolor wash. */
+.brand{filter:url(#logo-ink);mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none}
+.side-art img{filter:saturate(1.13) contrast(1.06) drop-shadow(0 0 7px #fff3db) drop-shadow(0 0 17px #fff1d9) drop-shadow(0 5px 7px #34241955)}
+.side-art span{font-weight:bold;text-shadow:0 1px 3px #fff9eb,0 0 8px #fff9eb;background:radial-gradient(ellipse,#fff5e0bb,transparent 72%);padding:6px 0}
+@media(min-width:1051px){
+.side-art{width:clamp(150px,calc((100vw - 700px)/2 - 35px),400px)}
+.side-art.good{left:max(12px,calc(50% - 755px))}
+.side-art.bad{right:max(12px,calc(50% - 755px))}
+}
+
+.preview-controls{border:1px dashed #9a7955;background:#fff9edee;padding:15px;margin-bottom:16px;border-radius:4px}.preview-controls h2{font-size:20px;margin:0 0 8px}.preview-controls select{width:100%;font:inherit;padding:10px;background:#fffaf0;border:1px solid #c3b39d;color:#38312c}.preview-buttons{display:flex;flex-wrap:wrap;gap:8px}.preview-buttons button{flex:1;min-width:130px;font-size:14px}.preview-controls p{font-size:13px;margin:6px 0}
+</style><svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="logo-ink" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.15 -0.65 -0.20 0 1" result="darkness"/><feComponentTransfer in="darkness" result="ink"><feFuncA type="linear" slope="3.8" intercept="-1.05"/></feComponentTransfer><feComposite in="SourceGraphic" in2="ink" operator="in"/></filter></defs></svg><aside class="side-art good" aria-hidden="true"><img src="assets/raider.webp" alt="" onerror="this.hidden=true"><span>RAIDER</span></aside><aside class="side-art bad" aria-hidden="true"><img src="assets/impostor.webp" alt="" onerror="this.hidden=true"><span>IMPOSTOR</span></aside><main><header><h1><img class="brand" src="assets/banner.webp" alt="AmonGW Us" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Amon<em>GW</em> Us</span></h1><p>Ten raiders · One impostor</p></header><section id="preview" class="preview-controls"></section><div id="game"></div><p id="error" class="error" role="alert"></p><footer>Fan-made raid-night game · Play only with consenting squad members.</footer></main><script>
+const root=document.querySelector('#game'),error=document.querySelector('#error');let session=null,state=null,busy=false;
+
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function home(){root.innerHTML='<section class="panel"><h2>Assemble your squad</h2><label>Nickname<input id="name" maxlength="30" autocomplete="nickname" placeholder="Your raid name"></label><button data-act="create">Create lobby</button><label>Room code<input id="code" maxlength="8" placeholder="AB12CD34" style="text-transform:uppercase"></label><button class="secondary" data-act="join">Join lobby</button></section><section class="panel muted">Raid normally. One secret impostor subtly sabotages mechanics. After the raids, vote for your suspect. No tasks, no interruptions.</section>'}
+function render(s){const names=Object.fromEntries(s.players.map(p=>[p.id,p.name]));let out='<section class="panel"><small>Squad code</small><div class="code">'+esc(s.code)+'</div><p class="muted">'+s.players.length+'/10 raiders · '+esc(s.phase)+'</p>';
+if(s.phase==='lobby'){out+='<h2>Waiting for the squad</h2>';if(s.host)out+='<button data-act="start" '+(s.players.length<3?'disabled':'')+'>Start raid night</button>'}
+if(s.phase==='raid'||s.phase==='voting'){out+='<small>YOUR SECRET ROLE</small><img class="role-art" alt="" src="assets/'+s.role+'.webp"><div class="role '+s.role+'">'+(s.role==='impostor'?'Impostor':'Raider')+'</div><p>'+ (s.role==='impostor'?'Subtly sabotage the raid without being discovered. Keep it fun and blend in.':'Raid normally. Watch for suspicious behaviour and identify the impostor.')+'</p>';if(s.phase==='raid'&&s.host)out+='<button data-act="voting">End raids &amp; open voting</button>';if(s.phase==='voting'){out+='<h2>Who was griefing?</h2>';if(s.vote)out+='<p>Vote locked: '+esc(names[s.vote])+'</p>';else for(const p of s.players.filter(p=>p.id!==s.me))out+='<button class="secondary" data-act="vote" data-target="'+p.id+'">'+esc(p.name)+'</button>';if(s.host)out+='<button class="secondary" data-act="reveal">Reveal early</button>'}}
+if(s.phase==='results'){const i=s.results.impostor,v=s.results.votes;const innocent=s.players.filter(p=>p.id!==i),correct=innocent.filter(p=>v[p.id]===i).length;out+='<small>THE IMPOSTOR WAS</small><img class="role-art" alt="" src="assets/impostor.webp"><h2 class="role impostor">'+esc(names[i])+'</h2><p>'+correct+' of '+innocent.length+' raiders identified the impostor.</p>';for(const p of s.players)out+='<div class="player"><span>'+esc(p.name)+'</span><span>'+esc(names[v[p.id]]||'No vote')+'</span></div>';if(s.host)out+='<button data-act="reset">Play another round</button>'}
+out+='</section><section class="panel"><h2>Squad</h2>';for(const p of s.players)out+='<div class="player"><span>'+esc(p.name)+(p.id===s.me?' (you)':'')+'</span><small>'+(s.phase==='voting'?(p.voted?'Voted':'Waiting'):'')+'</small></div>';out+='</section><button class="secondary" data-act="leave">Leave this device</button>';root.innerHTML=out}
+// Local-only simulation. No API calls or shared browser storage.
+const controls=document.querySelector('#preview');
+let demo=null,active=null,choice='random';
+const fakeNames=['Boon Goblin','Quickness Quaggan','CC Enjoyer','Floor Inspector','DPS Gremlin','Green Collector','Alac Enjoyer','Heal Quaggan','Mechanic Expert'];
+const makePlayer=(name)=>({id:crypto.randomUUID(),name});
+function updateDemo(){
+ const p=demo.players.find(p=>p.id===active);
+ const s={code:'PREVIEW1',phase:demo.phase,host:active===demo.players[0].id,me:active,players:demo.players.map(p=>({id:p.id,name:p.name,voted:!!demo.votes[p.id]})),role:demo.phase==='lobby'?null:active===demo.impostor?'impostor':'raider',vote:demo.votes[active]||null,results:demo.phase==='results'?{impostor:demo.impostor,votes:demo.votes}:null};
+ render(s);drawControls();
+}
+function drawControls(){
+ let html='<h2>Developer preview · local only</h2><p>No real players or database changes. Switch perspective to inspect every screen.</p>';
+ if(demo){
+ html+='<label>Viewing as <select id="perspective">'+demo.players.map((p,i)=>'<option value="'+p.id+'" '+(p.id===active?'selected':'')+'>'+esc(p.name)+(i===0?' (host)':'')+'</option>').join('')+'</select></label>';
+ if(demo.phase==='lobby')html+='<label>Impostor assignment <select id="assignment"><option value="random" '+(choice==='random'?'selected':'')+'>Random</option><option value="host" '+(choice==='host'?'selected':'')+'>Host is impostor</option><option value="bot" '+(choice==='bot'?'selected':'')+'>A fake player is impostor</option></select></label><div class="preview-buttons"><button data-preview="add" '+(demo.players.length>=10?'disabled':'')+'>Add fake player</button><button data-preview="fill" '+(demo.players.length>=10?'disabled':'')+'>Fill squad (10)</button></div>';
+ if(demo.phase==='voting')html+='<div class="preview-buttons"><button data-preview="autovote">Submit all remaining votes</button></div>';
+ html+='<div class="preview-buttons"><button class="secondary" data-preview="restart">Reset preview</button></div>';
+ }else html+='<p>Enter a nickname and create a lobby below, or start with ten demo players.</p><button data-preview="quick">Quick start · 10 players</button>';
+ controls.innerHTML=html;
+}
+function createDemo(name){demo={phase:'lobby',players:[makePlayer(name||'Commander')],impostor:null,votes:{}};active=demo.players[0].id;choice='random';updateDemo()}
+function addFake(){if(demo.players.length<10)demo.players.push(makePlayer(fakeNames[demo.players.length-1]));}
+function completeVotes(){if(demo.players.every(p=>demo.votes[p.id]))demo.phase='results'}
+async function request(action,extra={}){
+ try{
+ if(action==='create'){if(!extra.name?.trim())throw Error('Enter a nickname.');createDemo(extra.name.trim())}
+ else if(action==='join'){throw Error('Preview is local only. Create a lobby or use Quick start.')}
+ else{
+ if(!demo)throw Error('Create a preview lobby first.');
+ const host=()=>{if(active!==demo.players[0].id)throw Error('Commander only.')};
+ switch(action){
+ case 'start':host();if(demo.phase!=='lobby'||demo.players.length<3)throw Error('Need three players.');demo.impostor=choice==='host'?demo.players[0].id:choice==='bot'?demo.players[1].id:demo.players[Math.floor(Math.random()*demo.players.length)].id;demo.phase='raid';break;
+ case 'voting':host();demo.phase='voting';break;
+ case 'vote':if(demo.phase!=='voting'||demo.votes[active]||extra.target===active||!demo.players.some(p=>p.id===extra.target))throw Error('Invalid vote.');demo.votes[active]=extra.target;completeVotes();break;
+ case 'reveal':host();demo.phase='results';break;
+ case 'reset':host();demo.phase='lobby';demo.votes={};demo.impostor=null;break;
+ }
+ updateDemo();
+ }
+ error.textContent='';
+ }catch(e){error.textContent=e.message}
+}
+controls.addEventListener('change',e=>{if(e.target.id==='perspective'){active=e.target.value;updateDemo()}if(e.target.id==='assignment')choice=e.target.value});
+controls.addEventListener('click',e=>{const b=e.target.closest('[data-preview]');if(!b)return;switch(b.dataset.preview){
+case 'quick':createDemo('Commander');while(demo.players.length<10)addFake();updateDemo();break;
+case 'add':addFake();updateDemo();break;
+case 'fill':while(demo.players.length<10)addFake();updateDemo();break;
+case 'autovote':for(const p of demo.players){if(!demo.votes[p.id]){const targets=demo.players.filter(t=>t.id!==p.id);demo.votes[p.id]=targets[Math.floor(Math.random()*targets.length)].id}}completeVotes();updateDemo();break;
+case 'restart':demo=null;active=null;home();drawControls();error.textContent='';break;
+}});
+root.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='leave'){demo=null;active=null;home();drawControls();return}if(a==='create'||a==='join')request(a,{name:document.querySelector('#name').value,code:document.querySelector('#code').value});else if(a==='reveal'){if(confirm('Reveal before everyone has voted?'))request(a)}else if(a==='vote'){if(confirm('Lock in your vote for '+b.textContent+'?'))request(a,{target:b.dataset.target})}else request(a)});
+home();drawControls();
+</script></html>
