@@ -19,7 +19,17 @@ main{z-index:auto}
   .side-art.good{left:max(16px,calc(50% - 700px))}
   .side-art.bad{right:max(16px,calc(50% - 700px))}
 }
-</style><aside class="side-art good" aria-hidden="true"><img src="assets/raider.webp" alt="" onerror="this.hidden=true"><span>RAIDER</span></aside><aside class="side-art bad" aria-hidden="true"><img src="assets/impostor.webp" alt="" onerror="this.hidden=true"><span>IMPOSTOR</span></aside><main><header><h1><img class="brand" src="assets/banner.webp" alt="AmonGW Us" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Amon<em>GW</em> Us</span></h1><p>Ten raiders · One impostor</p></header><div id="game"></div><p id="error" class="error" role="alert"></p><footer>Fan-made raid-night game · Play only with consenting squad members.</footer></main><script src="config.js"></script><script>
+
+/* Keep the dark lettering and red dragon ink, suppress the surrounding light watercolor wash. */
+.brand{filter:url(#logo-ink);mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none}
+.side-art img{filter:saturate(1.13) contrast(1.06) drop-shadow(0 0 7px #fff3db) drop-shadow(0 0 17px #fff1d9) drop-shadow(0 5px 7px #34241955)}
+.side-art span{font-weight:bold;text-shadow:0 1px 3px #fff9eb,0 0 8px #fff9eb;background:radial-gradient(ellipse,#fff5e0bb,transparent 72%);padding:6px 0}
+@media(min-width:1051px){
+.side-art{width:clamp(150px,calc((100vw - 700px)/2 - 35px),400px)}
+.side-art.good{left:max(12px,calc(50% - 755px))}
+.side-art.bad{right:max(12px,calc(50% - 755px))}
+}
+</style><svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="logo-ink" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.15 -0.65 -0.20 0 1" result="darkness"/><feComponentTransfer in="darkness" result="ink"><feFuncA type="linear" slope="3.8" intercept="-1.05"/></feComponentTransfer><feComposite in="SourceGraphic" in2="ink" operator="in"/></filter></defs></svg><aside class="side-art good" aria-hidden="true"><img src="assets/raider.webp" alt="" onerror="this.hidden=true"><span>RAIDER</span></aside><aside class="side-art bad" aria-hidden="true"><img src="assets/impostor.webp" alt="" onerror="this.hidden=true"><span>IMPOSTOR</span></aside><main><header><h1><img class="brand" src="assets/banner.webp" alt="AmonGW Us" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Amon<em>GW</em> Us</span></h1><p>Ten raiders · One impostor</p></header><div id="game"></div><p id="error" class="error" role="alert"></p><footer>Fan-made raid-night game · Play only with consenting squad members.</footer></main><script src="config.js"></script><script>
 const root=document.querySelector('#game'),error=document.querySelector('#error');let session=null,state=null,busy=false;
 try{session=JSON.parse(localStorage.getItem('amongw-session'))}catch{}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
